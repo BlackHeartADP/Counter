@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Counter</title>
+  <style>
+    :root { font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; }
+    body { 
+      display: grid; 
+      place-items: center; 
+      min-height: 100vh; 
+      margin: 0; 
+      background: linear-gradient(160deg, #000 0%, #111 40%, #222 70%, #fff 100%);
+      background-attachment: fixed;
+    }
+    .card { background: #111; padding: 2rem; border-radius: 16px; box-shadow: 0 10px 30px rgba(255,255,255,.1); width: min(420px, 92vw); color: #f9f9f9; }
+    h1 { margin: 0 0 1rem; font-size: 1.25rem; color: #fff; }
+    .count {
+      font-size: 3rem; font-weight: 700; text-align: center; margin: 1rem 0 1.25rem; color: #fff;
+    }
+    .row { display: flex; gap: .75rem; align-items: center; justify-content: center; flex-wrap: wrap; }
+    button { cursor: pointer; border: 0; padding: .8rem 1.1rem; border-radius: 12px; background: #fff; color: #000; font-weight: 600; font-size: 1rem; transition: transform .03s ease; }
+    button:active { transform: translateY(1px); }
+    .secondary { background: #444; color: #fff; }
+    input[type="number"] { width: 8rem; padding: .75rem .8rem; border-radius: 12px; border: 1px solid #444; background: #222; color: #fff; font-size: 1rem; }
+    .fine { margin-top: .75rem; text-align: center; color: #aaa; font-size: .9rem; }
+  </style>
+</head>
+<body>
+  <div class="card" role="region" aria-label="Counter widget">
+    <h1>Counter</h1>
+    <div id="count" class="count" aria-live="polite" aria-atomic="true">0</div>
+
+    <div class="row" style="margin-bottom: .75rem;">
+      <button id="decrement" aria-label="Decrease by 1">−1</button>
+      <button id="increment" aria-label="Increase by 1">+1</button>
+      <button id="reset" class="secondary" aria-label="Reset to zero">Reset</button>
+    </div>
+
+    <div class="row">
+      <input id="custom" type="number" inputmode="numeric" placeholder="Type a number" />
+      <button id="set">Set value</button>
+    </div>
+
+    <p class="fine">Tip: press <kbd>↑</kbd>/<kbd>↓</kbd> to change by 1, or hit <kbd>Enter</kbd> to set the typed value.</p>
+  </div>
+
+  <script>
+    const countEl = document.getElementById('count');
+    const incBtn  = document.getElementById('increment');
+    const decBtn  = document.getElementById('decrement');
+    const resetBtn= document.getElementById('reset');
+    const inputEl = document.getElementById('custom');
+    const setBtn  = document.getElementById('set');
+
+    // Load saved count from localStorage, or start at 0
+    let count = Number(localStorage.getItem("count")) || 0;
+    const render = () => {
+      countEl.textContent = String(count);
+      localStorage.setItem("count", count); // save each time
+    };
+
+    incBtn.addEventListener('click', () => { count += 1; render(); });
+    decBtn.addEventListener('click', () => { count -= 1; render(); });
+    resetBtn.addEventListener('click', () => { count = 0; render(); });
+
+    setBtn.addEventListener('click', () => setFromInput());
+    inputEl.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') setFromInput();
+      if (e.key === 'ArrowUp') { count += 1; render(); }
+      if (e.key === 'ArrowDown') { count -= 1; render(); }
+    });
+
+    function setFromInput() {
+      const val = Number(inputEl.value);
+      if (!Number.isFinite(val)) return; // ignore invalid
+      count = Math.trunc(val); // keep it integer
+      render();
+      inputEl.select();
+    }
+
+    render();
+  </script>
+</body>
+</html>
